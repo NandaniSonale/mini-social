@@ -133,44 +133,10 @@ textarea:focus, input:focus { border-color: #4d61d8; box-shadow: 0 0 0 3px rgba(
   font-size: 13px;
 }
 
-.feed-tabs {
-  display: flex;
-  gap: 28px;
-  margin: 0 0 18px;
-  border-bottom: 1px solid #dce2ec;
-}
-.feed-tabs button {
-  position: relative;
-  border: 0;
-  padding: 12px 4px 14px;
-  background: transparent;
-  color: #788195;
-  font-weight: 700;
-}
-.feed-tabs button.active { color: #4d61d8; }
-.feed-tabs button.active::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: #4d61d8;
-}
 .post-card { padding: 18px; margin-bottom: 18px; }
 .post-header { display: flex; align-items: center; gap: 12px; }
 .post-header div:nth-child(2) { display: flex; flex-direction: column; }
 .post-header small { color: #8991a3; margin-top: 3px; }
-.promoted-badge {
-  margin-left: auto;
-  border-radius: 999px;
-  padding: 5px 10px;
-  background: #e8edff;
-  color: #4d61d8;
-  font-size: 12px;
-  font-weight: 800;
-}
 .post-text { line-height: 1.55; white-space: pre-wrap; }
 .post-image { width: 100%; max-height: 520px; object-fit: cover; border-radius: 12px; }
 .post-actions { display: flex; gap: 24px; padding: 14px 0 11px; border-bottom: 1px solid #edf0f5; color: #737d90; }

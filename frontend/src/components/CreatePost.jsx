@@ -11,7 +11,6 @@ export default function CreatePost({ user, onPostCreated }) {
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isPromoted, setIsPromoted] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   function selectImage(event) {
@@ -60,13 +59,12 @@ export default function CreatePost({ user, onPostCreated }) {
     try {
       const post = await api("/posts", {
         method: "POST",
-        body: JSON.stringify({ text: text.trim(), image, isPromoted }),
+        body: JSON.stringify({ text: text.trim(), image }),
       });
       onPostCreated(post);
       setText("");
       setImage("");
       setPreview("");
-      setIsPromoted(false);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -121,15 +119,6 @@ export default function CreatePost({ user, onPostCreated }) {
                 </div>
               )}
             </div>
-            <button
-              type="button"
-              className={`tool-button promote-button ${isPromoted ? "active" : ""}`}
-              onClick={() => setIsPromoted((promoted) => !promoted)}
-              aria-pressed={isPromoted}
-            >
-              <span aria-hidden="true">📣</span>
-              <span className="tool-label">{isPromoted ? "Promoted" : "Promote"}</span>
-            </button>
           </div>
           <button className="primary post-button" disabled={loading || (!text.trim() && !image)}>
             {loading ? "Posting..." : "Post"}

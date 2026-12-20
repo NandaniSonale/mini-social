@@ -67,7 +67,6 @@ export default function PostCard({ post, user, onUpdate, onLoginRequired }) {
           <strong>{post.username}</strong>
           <small>{new Date(post.createdAt).toLocaleString()}</small>
         </div>
-        {post.isPromoted && <span className="promoted-badge">Promoted</span>}
       </header>
 
       {post.text && <p className="post-text">{post.text}</p>}
