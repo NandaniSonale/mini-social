@@ -2,17 +2,46 @@
 
 Mini Social is a full-stack social posting application built with React, Node.js,
 Express, and MongoDB. It supports account creation, login, public posts,
-Text/image publishing, emoji reactions, likes, comments, and pagination.
+text/image publishing, emoji reactions, likes, comments, and pagination.
 
 This project was developed as part of a Full Stack Development Internship assignment at 3W Business Private Limited.
 
-## Project links
+## Live project links
 
-- GitHub repository: https://github.com/NandaniSonale/mini-social
-- Frontend deployment: Not deployed yet
-- Backend deployment: Not deployed yet
+- Live frontend and API: https://mini-social-sage-ten.vercel.app
+- Public GitHub repository: https://github.com/NandaniSonale/mini-social
+- MongoDB Atlas dashboard: https://cloud.mongodb.com
 
-The frontend and backend URLs will be added here after deployment and verification.
+The frontend and backend are deployed together on Vercel. The frontend uses
+the same-origin `/api` path, so the browser does not need a separate backend URL.
+
+The MongoDB Atlas link opens the Atlas login page. It does not give public
+access to database records. Atlas account credentials and the database-user
+password are required.
+
+## Deployment architecture
+
+```text
+Browser
+  -> https://mini-social-sage-ten.vercel.app
+  -> React frontend from frontend/dist
+  -> /api requests
+  -> Vercel serverless function from api/index.mjs
+  -> backend/server.js and Express routes
+  -> MongoDB Atlas
+```
+
+The repository root contains `vercel.json`, which tells Vercel to:
+
+- Install backend and frontend dependencies
+- Build the React application
+- Publish `frontend/dist`
+- Send `/api/*` requests to `api/index.mjs`
+- Send React Router paths to `index.html`
+
+The Vercel API entry point imports the existing Express application from
+`backend/server.js`. This preserves the existing routes, authentication,
+models, validation, and database behavior.
 
 ## Features
 
@@ -136,8 +165,11 @@ mini-social-app/
 │   ├── package.json
 │   ├── vercel.json
 │   └── vite.config.js
+├── api/
+│   └── index.mjs
 ├── .gitignore
 ├── render.yaml
+├── vercel.json
 └── README.md
 ```
 
@@ -362,15 +394,10 @@ Do not commit `.env` or database credentials.
 
 ### Frontend
 
-| Variable | Purpose |
-| --- | --- |
-| `VITE_API_URL` | Backend API URL including `/api` |
-
-Production example:
-
-```env
-VITE_API_URL=https://your-render-service.onrender.com/api
-```
+`VITE_API_URL` is optional. Local development uses Vite proxying, and the
+Vercel production deployment uses the same-origin `/api` path. A separate
+frontend API URL is only needed when the frontend and backend are hosted on
+different domains.
 
 ## Render backend deployment
 
@@ -401,33 +428,175 @@ Manual setup:
 
 The `NODE_VERSION` value in `render.yaml` is `20.19.0`.
 
-## Vercel frontend deployment
+## Vercel deployment
 
-1. Import the GitHub repository into Vercel.
-2. Set the root directory to `frontend`.
-3. Build command:
+The live deployment uses the repository root, not the `frontend` directory.
+The root `vercel.json` configures both the frontend and serverless API.
 
-   ```text
-   npm run build
-   ```
+### 1. Import the repository
 
-4. Output directory:
+1. Open Vercel and choose **Add New → Project**.
+2. Import `NandaniSonale/mini-social`.
+3. Keep the root directory as the repository root.
+4. Do not set a custom root directory to `frontend`.
 
-   ```text
-   dist
-   ```
+### 2. Add production environment variables
 
-5. Add:
+In Vercel, open **Project → Settings → Environment Variables** and add:
 
-   ```env
-   VITE_API_URL=https://your-render-service.onrender.com/api
-   ```
+| Variable | Value |
+| --- | --- |
+| `MONGO_URI` | The complete MongoDB Atlas connection URI |
+| `JWT_SECRET` | A long random secret |
 
-6. Deploy.
-7. Update Render's `FRONTEND_URL` to the Vercel URL.
+Set both variables for **Production**. The values should be stored as secrets.
 
-The included `frontend/vercel.json` rewrites application routes to
-`index.html` for React Router.
+The MongoDB URI should contain the database name:
+
+```text
+mongodb+srv://DATABASE_USER:PASSWORD@CLUSTER_HOST/mini_social?retryWrites=true&w=majority
+```
+
+Do not add `<db_password>` or placeholders. URL-encode special characters in
+the database password.
+
+### 3. Deploy
+
+Use Vercel's **Deploy** button or run from the repository root:
+
+```powershell
+npx vercel --prod
+```
+
+The root `vercel.json` performs the build and deployment.
+
+### 4. Verify
+
+Open:
+
+```text
+https://mini-social-sage-ten.vercel.app
+```
+
+Check the API health endpoint:
+
+```text
+https://mini-social-sage-ten.vercel.app/api/health
+```
+
+Expected response:
+
+```json
+{"status":"ok"}
+```
+
+The frontend should load, signup should create a user, and login should return
+a JWT and redirect to the feed.
+
+## MongoDB Atlas configuration
+
+The project uses MongoDB Atlas with exactly two application collections:
+
+- `users`
+- `posts`
+
+For the Vercel serverless API to connect:
+
+1. Open the Atlas project.
+2. Go to **Network Access**.
+3. Add `0.0.0.0/0`.
+4. Wait until its status becomes **Active**.
+5. Confirm the database user has access to the `mini_social` database.
+
+`0.0.0.0/0` allows connections from all IPv4 addresses. It is used because
+Vercel serverless functions may use changing outbound IP addresses. The
+database username and password are still required.
+
+Do not share:
+
+- The real `MONGO_URI`
+- The database password
+- Atlas account credentials
+- Vercel secret values
+
+The public GitHub repository does not contain the real `.env` file.
+
+## Deployment troubleshooting
+
+### Frontend opens but login shows Server error
+
+This usually means the serverless API cannot connect to MongoDB.
+
+Check:
+
+- `MONGO_URI` exists in Vercel Production
+- The URI contains the real database password
+- The database name is `/mini_social`
+- Atlas Network Access contains `0.0.0.0/0` with status Active
+- The database user password is correct
+
+### Health endpoint times out
+
+The API is waiting for MongoDB. Confirm Atlas Network Access and verify the
+production `MONGO_URI`.
+
+### Incorrect email or password
+
+This response is expected when the API has connected to MongoDB but the
+credentials do not match a registered account. Create an account through
+Signup or use valid registered credentials.
+
+### Vercel deployment does not include the latest GitHub changes
+
+Push the changes to `main`, then create a new Vercel production deployment.
+The project can also be connected to GitHub so each push triggers deployment.
+
+## Interview explanation
+
+### What I built
+
+I built a complete MERN social application with React, Express, MongoDB,
+authentication, image posts, likes, comments, emoji input, and pagination.
+
+### How frontend and backend communicate
+
+The React frontend uses the Fetch API. In local development, Vite proxies
+`/api` requests to the Express server. In production, Vercel routes `/api/*`
+to the serverless Express entry point.
+
+### How authentication works
+
+The backend hashes passwords with bcrypt. Login creates a signed JWT. The
+frontend stores the token and sends it in the Authorization header for
+protected actions. The backend verifies the token before creating posts,
+liking posts, or adding comments.
+
+### How MongoDB is structured
+
+The application uses exactly two collections:
+
+- `users` stores usernames, emails, and bcrypt password hashes
+- `posts` stores text, images, likes, comments, and timestamps
+
+Likes and comments are embedded arrays inside post documents, so the existing
+post API can return the complete updated post immediately.
+
+### How deployment works
+
+Vercel builds the React frontend and hosts the Express API as a serverless
+function. MongoDB Atlas stores the persistent data. Environment variables
+keep database credentials and JWT secrets outside the public GitHub repository.
+
+### What I verified
+
+- Frontend production build
+- Vercel frontend HTTP 200 response
+- `/api/health` response
+- MongoDB connection from the deployed API
+- Signup and login behavior
+- Protected API routes
+- Post creation, likes, comments, and pagination
+- Mobile and desktop layout
 
 ## Production build
 
