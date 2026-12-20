@@ -453,16 +453,6 @@ The application has been checked for:
 - Production frontend build
 - Backend syntax
 
-## GitHub submission
-
-Before committing:
-
-1. Confirm `.env` is ignored.
-2. Confirm `node_modules` and `dist` are ignored.
-3. Do not commit database passwords or JWT secrets.
-4. Commit source files and README.
-5. Push the `main` branch to GitHub.
-
 ## Current limitations
 
 - Images are stored as Base64 inside MongoDB rather than a separate storage service.
@@ -470,12 +460,3 @@ Before committing:
 - The project does not include chat, followers, notifications, rewards, or dark mode.
 - MongoDB Atlas is required for production deployment.
 - Local MongoDB records are separate from Atlas records and are not automatically migrated.
-
-## Interview explanation
-
-> Mini Social is a full-stack MERN-style social feed application. React and React
-> Router handle the UI and routes. Express exposes REST APIs. MongoDB stores
-> users and posts. Passwords are bcrypt-hashed, and JWT protects publishing,
-> liking, and commenting. Posts contain embedded likes and comments, so
-> usernames and counts update immediately. The public feed is visible without
-> login, while write actions require authentication.
