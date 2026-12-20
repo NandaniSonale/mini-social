@@ -8,12 +8,29 @@ import postRoutes from "./routes/postRoutes.js";
 dotenv.config();
 
 const app = express();
+let databasePromise;
 const allowedOrigins = process.env.FRONTEND_URL
   ? process.env.FRONTEND_URL.split(",").map((url) => url.trim())
   : true;
 
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: "2mb" }));
+
+async function ensureDatabase() {
+  if (!process.env.MONGO_URI) throw new Error("MONGO_URI is missing.");
+  if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is missing.");
+  if (!databasePromise) databasePromise = mongoose.connect(process.env.MONGO_URI);
+  await databasePromise;
+}
+
+app.use(async (_req, _res, next) => {
+  try {
+    await ensureDatabase();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/api/auth", authRoutes);
@@ -38,15 +55,16 @@ app.use((error, _req, res, _next) => {
 });
 
 async function startServer() {
-  if (!process.env.MONGO_URI) throw new Error("MONGO_URI is missing.");
-  if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is missing.");
-
-  await mongoose.connect(process.env.MONGO_URI);
+  await ensureDatabase();
   const port = process.env.PORT || 5000;
   app.listen(port, () => console.log(`Backend running on port ${port}`));
 }
 
-startServer().catch((error) => {
-  console.error(error.message);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startServer().catch((error) => {
+    console.error(error.message);
+    process.exit(1);
+  });
+}
+
+export default app;

@@ -23,6 +23,7 @@ const postSchema = new mongoose.Schema(
     username: { type: String, required: true },
     text: { type: String, trim: true, maxlength: 5000, default: "" },
     image: { type: String, default: "" },
+    isPromoted: { type: Boolean, default: false },
     likes: [likeSchema],
     comments: [commentSchema],
   },

@@ -35,7 +35,8 @@ router.get("/", async (req, res, next) => {
   try {
     const page = parsePositiveInteger(req.query.page, 1, 1000000);
     const limit = parsePositiveInteger(req.query.limit, 5, 20);
-    const posts = await Post.find()
+    const filter = req.query.promoted === "true" ? { isPromoted: true } : {};
+    const posts = await Post.find(filter)
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit + 1)
@@ -56,6 +57,9 @@ router.post("/", auth, async (req, res, next) => {
     if (body.image !== undefined && typeof body.image !== "string") {
       return res.status(400).json({ message: "Post image must be a string." });
     }
+    if (body.isPromoted !== undefined && typeof body.isPromoted !== "boolean") {
+      return res.status(400).json({ message: "Promotion status must be a boolean." });
+    }
 
     const text = (body.text || "").trim();
     const image = body.image || "";
@@ -75,6 +79,7 @@ router.post("/", auth, async (req, res, next) => {
       username: req.user.username,
       text,
       image,
+      isPromoted: body.isPromoted === true,
     });
     return res.status(201).json(post);
   } catch (error) {

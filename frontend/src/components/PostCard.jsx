@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { api } from "../api";
 
+const EMOJIS = ["😀", "😂", "😍", "🥳", "👍", "🙌", "❤️", "🔥", "✨", "🎉"];
+
 export default function PostCard({ post, user, onUpdate, onLoginRequired }) {
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const liked = post.likes?.some((like) => like.userId === user?.id);
   const likeCount = post.likes?.length || 0;
   const commentCount = post.comments?.length || 0;
@@ -32,6 +35,7 @@ export default function PostCard({ post, user, onUpdate, onLoginRequired }) {
       onLoginRequired();
       return;
     }
+
     if (!comment.trim()) return;
 
     setBusy(true);
@@ -50,6 +54,11 @@ export default function PostCard({ post, user, onUpdate, onLoginRequired }) {
     }
   }
 
+  function addEmoji(emoji) {
+    setComment((current) => `${current}${emoji}`);
+    setShowEmojiPicker(false);
+  }
+
   return (
     <article className="post-card card">
       <header className="post-header">
@@ -58,6 +67,7 @@ export default function PostCard({ post, user, onUpdate, onLoginRequired }) {
           <strong>{post.username}</strong>
           <small>{new Date(post.createdAt).toLocaleString()}</small>
         </div>
+        {post.isPromoted && <span className="promoted-badge">Promoted</span>}
       </header>
 
       {post.text && <p className="post-text">{post.text}</p>}
@@ -91,7 +101,27 @@ export default function PostCard({ post, user, onUpdate, onLoginRequired }) {
           placeholder={user ? "Write a comment..." : "Login to comment"}
           maxLength="1000"
         />
-        <button disabled={busy || !comment.trim()}>Comment</button>
+        <div className="comment-emoji-control">
+          <button
+            type="button"
+            className="comment-emoji-button"
+            onClick={() => setShowEmojiPicker((shown) => !shown)}
+            aria-label="Add emoji"
+            aria-expanded={showEmojiPicker}
+          >
+            ☺
+          </button>
+          {showEmojiPicker && (
+            <div className="emoji-picker comment-picker" aria-label="Choose an emoji">
+              {EMOJIS.map((emoji) => (
+                <button type="button" key={emoji} onClick={() => addEmoji(emoji)}>
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <button className="comment-submit" disabled={busy || !comment.trim()}>Comment</button>
       </form>
       {error && <div className="error">{error}</div>}
     </article>

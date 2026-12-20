@@ -2,8 +2,8 @@ export default function Navbar({ user, onLogin, onSignup, onLogout }) {
   return (
     <nav className="navbar">
       <div className="brand">
-        <span className="brand-icon">M</span>
-        <span>Mini Social</span>
+        <span className="brand-icon">S</span>
+        <span>Social</span>
       </div>
       <div className="nav-actions">
         {user ? (

@@ -2,7 +2,7 @@
 
 Mini Social is a full-stack social posting application built with React, Node.js,
 Express, and MongoDB. It supports account creation, login, public posts,
-text/image publishing, likes, comments, and pagination.
+Text/image publishing, promotions, emoji reactions, likes, comments, and pagination.
 
 This project was developed as part of a Full Stack Development Internship assignment at 3W Business Private Limited.
 
@@ -33,6 +33,9 @@ The frontend and backend URLs will be added here after deployment and verificati
 - Text-only posts
 - Image-only posts
 - Text-and-image posts
+- Promotional posts with a Promoted badge
+- All Posts and Promotions feed tabs
+- Emoji picker for post text and comments
 - Username and profile initials
 - Post date and time
 - Pagination with Load More
@@ -41,6 +44,7 @@ The frontend and backend URLs will be added here after deployment and verificati
 ### Posts, likes, and comments
 
 - Create posts from the logged-in interface
+- Mark a post as promotional with the Promote button
 - Image upload preview and remove-image option
 - JPG, PNG, WebP, and GIF support
 - 1 MB image limit
@@ -50,6 +54,7 @@ The frontend and backend URLs will be added here after deployment and verificati
 - Add comments
 - Display commenter usernames
 - Immediate UI updates after create, like, and comment actions
+- Promotion status stored in the existing `posts` collection
 
 ### User interface
 
@@ -169,6 +174,10 @@ mini-social-app/
 5. Post is saved in the `posts` collection.
 6. The new post appears immediately in the feed.
 
+When Promote is selected, `isPromoted` is sent as `true` and the post appears
+under the Promotions tab. Promotion is a free social flag; there is no payment
+or paid-advertising functionality.
+
 ### Like/unlike
 
 1. Logged-in user clicks the like button.
@@ -209,6 +218,7 @@ The password is never stored as plain text.
   "username": "nandani",
   "text": "Hello",
   "image": "",
+  "isPromoted": false,
   "likes": [
     {
       "userId": "<User ObjectId>",
@@ -245,6 +255,7 @@ Liked-by usernames and commenter usernames are stored in MongoDB.
 | Method | Endpoint | Authentication | Purpose |
 | --- | --- | --- | --- |
 | GET | `/api/posts?page=1&limit=5` | No | Public feed |
+| GET | `/api/posts?page=1&limit=5&promoted=true` | No | Promotional posts |
 | POST | `/api/posts` | JWT | Create post |
 | POST | `/api/posts/:id/like` | JWT | Toggle like/unlike |
 | POST | `/api/posts/:id/comment` | JWT | Add comment |

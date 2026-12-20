@@ -17,12 +17,13 @@ button { cursor: pointer; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px max(24px, calc((100vw - 720px) / 2));
+  padding: 14px max(24px, calc((100vw - 760px) / 2));
   background: #fff;
   border-bottom: 1px solid #e1e7f0;
 }
 
 .brand, .nav-actions { display: flex; align-items: center; gap: 12px; }
+.brand { font-size: 19px; }
 .nav-user { display: flex; align-items: center; gap: 8px; }
 .nav-avatar {
   display: grid;
@@ -52,7 +53,7 @@ button { cursor: pointer; }
 
 .feed { width: min(680px, calc(100% - 32px)); margin: 28px auto; }
 .card { background: #fff; border: 1px solid #e0e5ee; border-radius: 16px; box-shadow: 0 5px 20px rgba(37, 50, 90, .05); }
-.composer { display: flex; gap: 14px; padding: 18px; margin-bottom: 24px; }
+.composer { display: flex; gap: 14px; padding: 20px; margin-bottom: 24px; }
 .composer form { flex: 1; }
 .avatar {
   display: grid;
@@ -76,11 +77,48 @@ textarea, input {
 }
 textarea { min-height: 82px; resize: vertical; }
 textarea:focus, input:focus { border-color: #4d61d8; box-shadow: 0 0 0 3px rgba(77,97,216,.12); }
-.composer-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
-.upload-button { color: #4d61d8; font-weight: 700; cursor: pointer; }
-.upload-button input { display: none; }
+.composer-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+.composer-tools { display: flex; align-items: center; gap: 5px; }
+.tool-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 10px;
+  background: transparent;
+  color: #586478;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tool-button:hover, .tool-button.active { background: #edf1ff; color: #4d61d8; }
+.tool-button input { display: none; }
+.emoji-control { position: relative; }
+.emoji-picker {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 34px);
+  gap: 3px;
+  padding: 8px;
+  border: 1px solid #dce1ea;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(37, 50, 90, .16);
+}
+.emoji-picker button {
+  border: 0;
+  border-radius: 7px;
+  padding: 6px;
+  background: transparent;
+  font-size: 19px;
+}
+.emoji-picker button:hover { background: #edf1ff; }
 .primary { border-radius: 10px; padding: 11px 18px; font-weight: 700; }
 .primary:disabled { opacity: .55; cursor: not-allowed; }
+.post-button { min-width: 82px; }
 .image-preview { width: 100%; max-height: 300px; object-fit: cover; margin-top: 10px; border-radius: 12px; }
 .image-preview-wrap { position: relative; }
 .remove-image {
@@ -95,13 +133,44 @@ textarea:focus, input:focus { border-color: #4d61d8; box-shadow: 0 0 0 3px rgba(
   font-size: 13px;
 }
 
-.section-title { display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 12px; }
-.section-title h2 { margin: 0; }
-.section-title span { color: #7c8496; font-size: 14px; }
+.feed-tabs {
+  display: flex;
+  gap: 28px;
+  margin: 0 0 18px;
+  border-bottom: 1px solid #dce2ec;
+}
+.feed-tabs button {
+  position: relative;
+  border: 0;
+  padding: 12px 4px 14px;
+  background: transparent;
+  color: #788195;
+  font-weight: 700;
+}
+.feed-tabs button.active { color: #4d61d8; }
+.feed-tabs button.active::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: #4d61d8;
+}
 .post-card { padding: 18px; margin-bottom: 18px; }
 .post-header { display: flex; align-items: center; gap: 12px; }
-.post-header div:last-child { display: flex; flex-direction: column; }
+.post-header div:nth-child(2) { display: flex; flex-direction: column; }
 .post-header small { color: #8991a3; margin-top: 3px; }
+.promoted-badge {
+  margin-left: auto;
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: #e8edff;
+  color: #4d61d8;
+  font-size: 12px;
+  font-weight: 800;
+}
 .post-text { line-height: 1.55; white-space: pre-wrap; }
 .post-image { width: 100%; max-height: 520px; object-fit: cover; border-radius: 12px; }
 .post-actions { display: flex; gap: 24px; padding: 14px 0 11px; border-bottom: 1px solid #edf0f5; color: #737d90; }
@@ -113,7 +182,19 @@ textarea:focus, input:focus { border-color: #4d61d8; box-shadow: 0 0 0 3px rgba(
 .comment { display: flex; gap: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #f5f7fb; font-size: 14px; }
 .comment-form { display: flex; gap: 8px; margin-top: 12px; }
 .comment-form input { flex: 1; }
-.comment-form button { border: 0; border-radius: 9px; padding: 0 15px; background: #4d61d8; color: #fff; }
+.comment-submit { border: 0; border-radius: 9px; padding: 0 15px; background: #4d61d8; color: #fff; }
+.comment-submit:disabled { opacity: .55; cursor: not-allowed; }
+.comment-emoji-control { position: relative; }
+.comment-emoji-button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #dce1ea;
+  border-radius: 9px;
+  background: #fff;
+  color: #586478;
+  font-size: 20px;
+}
+.comment-picker { right: 0; left: auto; top: auto; bottom: calc(100% + 8px); }
 .error { margin-top: 10px; padding: 10px; border-radius: 8px; background: #fff0f0; color: #c52d2d; font-size: 13px; }
 .status { padding: 30px; text-align: center; color: #798195; }
 .load-more { display: block; margin: 10px auto 30px; border: 0; border-radius: 10px; padding: 11px 22px; background: #dfe4fb; color: #4d61d8; font-weight: 700; }
@@ -131,5 +212,12 @@ textarea:focus, input:focus { border-color: #4d61d8; box-shadow: 0 0 0 3px rgba(
   .welcome { display: none; }
   .feed { width: calc(100% - 20px); margin-top: 16px; }
   .composer, .post-card { padding: 14px; }
+  .composer-footer { align-items: flex-end; }
+  .composer-tools { flex-wrap: wrap; }
+  .tool-label { display: none; }
+  .tool-button { padding: 9px; font-size: 18px; }
+  .comment-form { flex-wrap: wrap; }
+  .comment-form input { flex-basis: calc(100% - 50px); }
+  .comment-submit { width: 100%; height: 40px; }
   .auth-card { padding: 28px 22px; }
 }
