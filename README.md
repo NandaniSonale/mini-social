@@ -1,0 +1,481 @@
+# Mini Social
+
+Mini Social is a full-stack social posting application built with React, Node.js,
+Express, and MongoDB. It supports account creation, login, public posts,
+text/image publishing, likes, comments, and pagination.
+
+This project was built as a beginner-friendly full-stack internship assignment.
+
+## Features
+
+### Authentication
+
+- Signup with username, email, and password
+- Login with email and password
+- Password hashing with bcrypt
+- JWT authentication for protected actions
+- Automatic invalid-session cleanup
+- Logout
+- Login/signup routes with React Router
+
+### Social feed
+
+- Public feed available without login
+- Latest posts displayed first
+- Text-only posts
+- Image-only posts
+- Text-and-image posts
+- Username and profile initials
+- Post date and time
+- Pagination with Load More
+- Loading and empty-feed states
+
+### Posts, likes, and comments
+
+- Create posts from the logged-in interface
+- Image upload preview and remove-image option
+- JPG, PNG, WebP, and GIF support
+- 1 MB image limit
+- Like/unlike posts
+- Correct singular/plural like and comment labels
+- View usernames of users who liked a post
+- Add comments
+- Display commenter usernames
+- Immediate UI updates after create, like, and comment actions
+
+### User interface
+
+- Simple blue-and-white design
+- Responsive mobile and desktop layout
+- Reusable React components
+- Basic input validation and error messages
+- No TailwindCSS or unnecessary third-party UI framework
+
+## Technology
+
+### Frontend
+
+- React 19
+- React Router
+- Vite
+- JavaScript
+- Fetch API
+- HTML and CSS
+
+### Backend
+
+- Node.js
+- Express 5
+- Mongoose
+- JWT
+- bcryptjs
+- express-rate-limit
+- CORS
+
+### Database
+
+- MongoDB Atlas
+- Exactly two application collections:
+  - `users`
+  - `posts`
+
+## Project structure
+
+```text
+mini-social-app/
+├── backend/
+│   ├── middleware/
+│   │   └── auth.js
+│   ├── models/
+│   │   ├── User.js
+│   │   └── Post.js
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   └── postRoutes.js
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── CreatePost.jsx
+│   │   │   ├── Navbar.jsx
+│   │   │   └── PostCard.jsx
+│   │   ├── pages/
+│   │   │   ├── Feed.jsx
+│   │   │   ├── Login.jsx
+│   │   │   └── Signup.jsx
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── api.js
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── package.json
+│   ├── vercel.json
+│   └── vite.config.js
+├── .gitignore
+├── render.yaml
+└── README.md
+```
+
+## How the application works
+
+### Signup
+
+1. User enters username, email, and password.
+2. Backend validates the input.
+3. Password is hashed with bcrypt.
+4. User is saved in the `users` collection.
+5. Backend creates a JWT.
+6. Frontend stores the token and user information.
+7. User is redirected to the social feed.
+
+### Login
+
+1. User enters email and password.
+2. Backend finds the account.
+3. bcrypt compares the password with the stored hash.
+4. A JWT is generated.
+5. Frontend stores the token and redirects to the feed.
+
+### Create post
+
+1. Logged-in user enters text and/or chooses an image.
+2. Frontend sends the post to `POST /api/posts`.
+3. Backend verifies the JWT.
+4. Backend validates text and image data.
+5. Post is saved in the `posts` collection.
+6. The new post appears immediately in the feed.
+
+### Like/unlike
+
+1. Logged-in user clicks the like button.
+2. Backend checks whether the user already liked the post.
+3. The backend removes the existing like or adds a new like.
+4. The updated post is returned to the frontend.
+5. The count and highlight update instantly.
+
+### Comment
+
+1. Logged-in user enters a comment.
+2. Backend verifies the JWT and comment text.
+3. Comment with username and user ID is added to the post.
+4. The updated post is returned.
+5. Comment and count appear immediately.
+
+## MongoDB data model
+
+### `users`
+
+```json
+{
+  "username": "nandani",
+  "email": "nandanisonale74@gmail.com",
+  "password": "<bcrypt hash>",
+  "createdAt": "2026-12-20T00:00:00.000Z",
+  "updatedAt": "2026-12-20T00:00:00.000Z"
+}
+```
+
+The password is never stored as plain text.
+
+### `posts`
+
+```json
+{
+  "userId": "<User ObjectId>",
+  "username": "nandani",
+  "text": "Hello",
+  "image": "",
+  "likes": [
+    {
+      "userId": "<User ObjectId>",
+      "username": "nandani"
+    }
+  ],
+  "comments": [
+    {
+      "userId": "<User ObjectId>",
+      "username": "nandani",
+      "text": "Great post"
+    }
+  ],
+  "createdAt": "2026-12-20T00:00:00.000Z",
+  "updatedAt": "2026-12-20T00:00:00.000Z"
+}
+```
+
+The `likes` and `comments` arrays are embedded inside each post document.
+Liked-by usernames and commenter usernames are stored in MongoDB.
+
+## API endpoints
+
+### Authentication
+
+| Method | Endpoint | Authentication | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/auth/signup` | No | Create account |
+| POST | `/api/auth/login` | No | Login |
+| GET | `/api/auth/me` | JWT | Validate current session |
+
+### Posts
+
+| Method | Endpoint | Authentication | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/posts?page=1&limit=5` | No | Public feed |
+| POST | `/api/posts` | JWT | Create post |
+| POST | `/api/posts/:id/like` | JWT | Toggle like/unlike |
+| POST | `/api/posts/:id/comment` | JWT | Add comment |
+| GET | `/api/health` | No | Backend health check |
+
+## Local setup
+
+### Requirements
+
+- Node.js 20.19 or newer
+- npm
+- MongoDB Atlas account or local MongoDB
+
+### 1. Install backend dependencies
+
+```powershell
+cd backend
+npm install
+```
+
+### 2. Configure the backend
+
+Copy:
+
+```text
+backend/.env.example
+```
+
+to:
+
+```text
+backend/.env
+```
+
+Set:
+
+```env
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster-host>/mini_social?retryWrites=true&w=majority
+JWT_SECRET=replace-with-a-long-random-secret
+PORT=5000
+FRONTEND_URL=http://localhost:5173
+```
+
+### 3. Start the backend
+
+```powershell
+npm run dev
+```
+
+Backend URL:
+
+```text
+http://localhost:5000
+```
+
+Health check:
+
+```text
+http://localhost:5000/api/health
+```
+
+### 4. Install frontend dependencies
+
+Open a second terminal:
+
+```powershell
+cd frontend
+npm install
+```
+
+### 5. Start the frontend
+
+```powershell
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:5173
+```
+
+For local development, `VITE_API_URL` can remain unset because Vite proxies
+`/api` requests to `http://localhost:5000`.
+
+## MongoDB Atlas setup
+
+1. Create a MongoDB Atlas account.
+2. Create a project.
+3. Create a free M0 cluster.
+4. Create a database user.
+5. Add `0.0.0.0/0` to Network Access for development.
+6. Open **Database → Connect → Drivers → Node.js**.
+7. Copy the `mongodb+srv://` URI.
+8. Replace `<password>` with the database-user password.
+9. Add `/mini_social` before the query string.
+10. Put the URI in `backend/.env`.
+
+Do not commit `.env` or database credentials.
+
+## Environment variables
+
+### Backend
+
+| Variable | Purpose |
+| --- | --- |
+| `MONGO_URI` | MongoDB Atlas or local MongoDB connection URI |
+| `JWT_SECRET` | Long random JWT signing secret |
+| `PORT` | Backend port, usually `5000` |
+| `FRONTEND_URL` | Allowed frontend URL for CORS |
+
+### Frontend
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_URL` | Backend API URL including `/api` |
+
+Production example:
+
+```env
+VITE_API_URL=https://your-render-service.onrender.com/api
+```
+
+## Render backend deployment
+
+The repository includes `render.yaml`.
+
+Manual setup:
+
+1. Create a Render Web Service.
+2. Connect the GitHub repository.
+3. Set the root directory to `backend`.
+4. Build command:
+
+   ```text
+   npm install
+   ```
+
+5. Start command:
+
+   ```text
+   npm start
+   ```
+
+6. Add environment variables:
+   - `MONGO_URI`
+   - `JWT_SECRET`
+   - `FRONTEND_URL`
+   - `PORT=5000`
+
+The `NODE_VERSION` value in `render.yaml` is `20.19.0`.
+
+## Vercel frontend deployment
+
+1. Import the GitHub repository into Vercel.
+2. Set the root directory to `frontend`.
+3. Build command:
+
+   ```text
+   npm run build
+   ```
+
+4. Output directory:
+
+   ```text
+   dist
+   ```
+
+5. Add:
+
+   ```env
+   VITE_API_URL=https://your-render-service.onrender.com/api
+   ```
+
+6. Deploy.
+7. Update Render's `FRONTEND_URL` to the Vercel URL.
+
+The included `frontend/vercel.json` rewrites application routes to
+`index.html` for React Router.
+
+## Production build
+
+Frontend:
+
+```powershell
+cd frontend
+npm run build
+```
+
+The production files are generated in:
+
+```text
+frontend/dist
+```
+
+Backend syntax check:
+
+```powershell
+cd backend
+node --check server.js
+node --check routes/authRoutes.js
+node --check routes/postRoutes.js
+node --check middleware/auth.js
+```
+
+## Validation and testing
+
+The application has been checked for:
+
+- Signup and duplicate-email handling
+- Login and invalid credentials
+- Logout
+- Public feed
+- Text-only posts
+- Image-only posts
+- Combined text-and-image posts
+- Like/unlike
+- Likes count
+- Like usernames
+- Comments
+- Commenter usernames
+- Immediate frontend updates
+- Pagination API
+- Mobile layout
+- Invalid input handling
+- JWT authentication
+- MongoDB Atlas persistence
+- Production frontend build
+- Backend syntax
+
+## GitHub submission
+
+Before committing:
+
+1. Confirm `.env` is ignored.
+2. Confirm `node_modules` and `dist` are ignored.
+3. Do not commit database passwords or JWT secrets.
+4. Commit source files and README.
+5. Push the `main` branch to GitHub.
+
+## Current limitations
+
+- Images are stored as Base64 inside MongoDB rather than a separate storage service.
+- The image limit is 1 MB.
+- The project does not include chat, followers, notifications, rewards, or dark mode.
+- MongoDB Atlas is required for production deployment.
+- Local MongoDB records are separate from Atlas records and are not automatically migrated.
+
+## Interview explanation
+
+> Mini Social is a full-stack MERN-style social feed application. React and React
+> Router handle the UI and routes. Express exposes REST APIs. MongoDB stores
+> users and posts. Passwords are bcrypt-hashed, and JWT protects publishing,
+> liking, and commenting. Posts contain embedded likes and comments, so
+> usernames and counts update immediately. The public feed is visible without
+> login, while write actions require authentication.
