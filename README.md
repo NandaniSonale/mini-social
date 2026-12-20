@@ -4,7 +4,15 @@ Mini Social is a full-stack social posting application built with React, Node.js
 Express, and MongoDB. It supports account creation, login, public posts,
 text/image publishing, likes, comments, and pagination.
 
-This project was built as a beginner-friendly full-stack internship assignment.
+This project was developed as part of a Full Stack Development Internship assignment at 3W Business Private Limited.
+
+## Project links
+
+- GitHub repository: https://github.com/NandaniSonale/mini-social
+- Frontend deployment: Not deployed yet
+- Backend deployment: Not deployed yet
+
+The frontend and backend URLs will be added here after deployment and verification.
 
 ## Features
 
@@ -78,6 +86,20 @@ This project was built as a beginner-friendly full-stack internship assignment.
 - Exactly two application collections:
   - `users`
   - `posts`
+
+## Application screenshots
+
+### Login
+
+![Mini Social login page](docs/screenshots/login.png)
+
+### Signup
+
+![Mini Social signup page](docs/screenshots/signup.png)
+
+### Social feed
+
+![Mini Social public feed](docs/screenshots/social-feed.png)
 
 ## Project structure
 
@@ -170,7 +192,7 @@ mini-social-app/
 ```json
 {
   "username": "nandani",
-  "email": "nandanisonale74@gmail.com",
+  "email": "user@example.com",
   "password": "<bcrypt hash>",
   "createdAt": "2026-12-20T00:00:00.000Z",
   "updatedAt": "2026-12-20T00:00:00.000Z"
@@ -314,7 +336,10 @@ For local development, `VITE_API_URL` can remain unset because Vite proxies
 2. Create a project.
 3. Create a free M0 cluster.
 4. Create a database user.
-5. Add `0.0.0.0/0` to Network Access for development.
+5. Add your current IP address to Network Access for local development.
+   For Render, use the service's outbound IP allowlist when available.
+   Use `0.0.0.0/0` only when broad access is required because it permits
+   connections from any IP address, subject to database authentication.
 6. Open **Database → Connect → Drivers → Node.js**.
 7. Copy the `mongodb+srv://` URI.
 8. Replace `<password>` with the database-user password.
